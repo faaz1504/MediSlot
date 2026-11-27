@@ -25,7 +25,7 @@ const appointmentSchema = new mongoose.Schema({
         required:true
     },
 
-    appointmentTime:{
+    startingTime:{
         type:String,
         required:true
     },

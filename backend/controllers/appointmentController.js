@@ -159,6 +159,10 @@ exports.bookAppointment = async (req,res) =>{
             timeZone: "UTC"
         }).format(date);
 
+        console.log("Appointment Date:", appointmentDate);
+console.log("Calculated Day:", dayOfWeek);
+console.log("Schedule Day:", doctorSchedule.dayOfWeek);
+
         if(doctorSchedule.dayOfWeek !== dayOfWeek){
              return res.status(400).json({
                 success: false,
@@ -604,6 +608,8 @@ exports.rescheduleAppointment = async (req,res)=>{
             isAvailable:true
         });
 
+        
+
         if(!doctorSchedule){
             return res.status(404).json({
                 success: false,
@@ -691,20 +697,24 @@ exports.rescheduleAppointment = async (req,res)=>{
             });
         }
 
-        const  existingApppointment = await Appointment.findOne({
-            _id:{$ne:id},
-            doctor:appointment.doctor,
-            appointmentDate:date,
+        
+        const existingAppointment = await Appointment.findOne({
+            _id: { $ne: appointment._id },
+            doctor: appointment.doctor,
+            appointmentDate: date,
             startingTime,
-            status:{$ne: "cancelled"}
-        })
+            status: { $ne: "cancelled" }
+        });
 
-        if(!existingApppointment){
+        if(existingAppointment){
+            
             return res.status(409).json({
                 success: false,
                 message: "This appointment slot is already booked"
             });
         }
+
+       
 
         //update appointment
         appointment.schedule = schedule;
@@ -712,8 +722,8 @@ exports.rescheduleAppointment = async (req,res)=>{
         appointment.startingTime = startingTime;
         appointment.endTime = endTime;
 
-        appointment.status = "pending"
-
+        appointment.status = "pending";
+        
         await appointment.save()
 
         res.status(200).json({
@@ -723,6 +733,96 @@ exports.rescheduleAppointment = async (req,res)=>{
         })
 
     } catch (error) { 
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+
+}
+
+exports.updateAppointmentStatus = async(req,res) =>{
+
+    try {
+        
+        const {id} = req.params;
+        const {status} = req.body;
+
+        if(!id | !status){
+             return res.status(400).json({
+                success: false,
+                message: "Please provide appointment id & status"
+            });
+
+           
+        }
+
+         const allowedStatus = ["confirmed","completed"];
+
+         if(!allowedStatus.includes(status)){
+            return res.status(400).json({
+                success: false,
+                message: "invalid appointment status"
+            });
+         }
+
+         const appointment = await Appointment.findById(id);
+
+         if(!appointment){
+            return res.status(404).json({
+                success: false,
+                message: "Appointment not found"
+            });
+        }
+
+        if(appointment.status === "cancelled" || 
+            appointment.status === "completed"){
+                
+                return res.status(400).json({
+                success: false,
+                message: "Appointment status cannot be changed"
+            });
+
+            }
+            
+            if(req.userRole === "doctor"){
+
+                const doctor = await Doctor .findOne({
+                    user:req.userId
+                });
+
+                if(!doctor ||
+                    appointment.doctor.toString() !== doctor._id.toString()
+                ){
+
+                    return res.status(403).json({
+                    success: false,
+                    message: "you cannot update another doctor's appointment"
+                    }); 
+
+                }
+
+            }
+
+            if(status === "completed" && appointment.status !== "confirmed"){
+                
+                return res.status(400).json({
+                success: false,
+                message: "Only confirmed appointments can be completed"
+                });
+            }
+
+            appointment.status = status;
+
+            await appointment.save();
+
+             res.status(200).json({
+            success: true,
+            message: "Appointment status updated successfully",
+            appointment
+        });
+
+    } catch (error) {
         res.status(500).json({
             success: false,
             message: error.message
