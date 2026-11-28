@@ -155,6 +155,65 @@ exports.viewDoctorSchedule = async(req,res) =>{
 
 };
 
+exports.viewMySchedule = async(req,res) =>{
+    
+    try {
+        
+       
+
+        const doctor = await Doctor.findOne({
+            user:req.userId
+        })
+        .populate("user", "name email status role")
+        .populate("department", "name status");
+
+          if (!doctor || doctor.status !== true ||
+            !doctor.user ||
+            doctor.user.status !== true ||
+            doctor.user.role !== "doctor" ||
+            !doctor.department ||
+            doctor.department.status !== true) {
+             return res.status(404).json({
+                success:false,
+                message:"doctor not found"
+            });
+        }
+
+        const schedules = await Schedule.find({
+            doctor:doctor._id
+        });
+
+        const dayOrder = [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+        ];
+
+        schedules.sort((a,b)=>{
+            return dayOrder.indexOf(a.dayOfWeek) - 
+                   dayOrder.indexOf(b.dayOfWeek)  
+        });
+
+        res.status(200).json({
+            success:true,
+            doctor,
+            count:schedules.length,
+            schedules
+        })
+
+    } catch (error) {
+        res.status(400).json({
+            success:false,
+            message:error.message
+        });
+    }
+
+};
+
 exports.updateSchedule = async(req,res) =>{
 
     try {

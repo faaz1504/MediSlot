@@ -84,7 +84,7 @@ exports.bookAppointment = async (req,res) =>{
         const department = await Department.findById(doctorDetails.department);
 
         if(!department || department.status !== true){
-            return res.status(400).json({
+            return res.status(404).json({
                 success:false,
                 message:"Doctor's department  is inactive"
             });
@@ -94,7 +94,7 @@ exports.bookAppointment = async (req,res) =>{
         const doctorSchedule = await Schedule.findById(schedule);
 
         if(!doctorSchedule || doctorSchedule.isAvailable !== true){
-             return res.status(400).json({
+             return res.status(404).json({
                 success: false,
                 message: "Schedule not found or unavailable"
             });
@@ -159,9 +159,9 @@ exports.bookAppointment = async (req,res) =>{
             timeZone: "UTC"
         }).format(date);
 
-        console.log("Appointment Date:", appointmentDate);
-console.log("Calculated Day:", dayOfWeek);
-console.log("Schedule Day:", doctorSchedule.dayOfWeek);
+//         console.log("Appointment Date:", appointmentDate);
+// console.log("Calculated Day:", dayOfWeek);
+// console.log("Schedule Day:", doctorSchedule.dayOfWeek);
 
         if(doctorSchedule.dayOfWeek !== dayOfWeek){
              return res.status(400).json({
@@ -577,7 +577,7 @@ exports.rescheduleAppointment = async (req,res)=>{
         const appointment = await Appointment.findById(id);
 
         if(!appointment){
-            return res.status(401).json({
+            return res.status(404).json({
                 success: false,
                 message: "Appointment not found"
             });
@@ -649,13 +649,38 @@ exports.rescheduleAppointment = async (req,res)=>{
             });
         }
 
-        if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(startingTime)) {
+        const nowParts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+        }).formatToParts(new Date());
+
+        const now = {};
+
+        nowParts.forEach(part => {
+            if (part.type !== "literal") {
+                now[part.type] = part.value;
+            }
+        });
+
+        const today = `${now.year}-${now.month}-${now.day}`;
+        const currentTime = `${now.hour}:${now.minute}`;
+
+        if (
+            appointmentDate < today ||
+            (appointmentDate === today && startingTime <= currentTime)
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid starting time"
+                message: "Please select a future appointment time"
             });
         }
 
+        
         let endTime = null;
 
         // check available session
@@ -702,7 +727,8 @@ exports.rescheduleAppointment = async (req,res)=>{
             _id: { $ne: appointment._id },
             doctor: appointment.doctor,
             appointmentDate: date,
-            startingTime,
+            startingTime: { $lt: endTime },
+            endTime: { $gt: startingTime },
             status: { $ne: "cancelled" }
         });
 
@@ -748,7 +774,7 @@ exports.updateAppointmentStatus = async(req,res) =>{
         const {id} = req.params;
         const {status} = req.body;
 
-        if(!id | !status){
+        if(!id || !status){
              return res.status(400).json({
                 success: false,
                 message: "Please provide appointment id & status"
@@ -827,6 +853,216 @@ exports.updateAppointmentStatus = async(req,res) =>{
             success: false,
             message: error.message
         });
+    }
+
+}
+
+exports.getAvailableSlots = async (req,res) =>{
+
+    try {
+        
+        const {doctorId} = req.params;
+        const {date:appointmentDate} = req.query;
+
+        if(!doctorId || !appointmentDate ){
+            return res.status(400).json({
+                success: false,
+                message: "Please provide dr ID and appointment date"
+                });
+        }
+
+        const date = new Date(`${appointmentDate}T00:00:00.000Z`);
+
+        if(
+            ! /^\d{4}-\d{2}-\d{2}$/.test(appointmentDate) ||
+            Number.isNaN(date.getTime()) ||
+            date.toISOString().slice(0, 10) !== appointmentDate
+        ){
+             return res.status(400).json({
+                success: false,
+                message: "Invalid appointment date"
+            });
+        }
+
+         const doctorDetails = await Doctor.findById(doctorId);
+        
+            if (!doctorDetails || !doctorDetails.status) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Doctor not found or inactive"
+                });
+            }
+
+            const doctorUser = await User.findById(doctorDetails.user)
+
+            if(!doctorUser || doctorUser.role !== "doctor" || doctorUser.status === false){
+             return res.status(400).json({
+                success:false,
+                message:"Doctor account is inactive"
+            });
+            }
+
+             const department = await Department.findById(doctorDetails.department);
+
+                if(!department || department.status !== true){
+                    return res.status(404).json({
+                        success:false,
+                        message:"Doctor's department  is inactive"
+                    });
+                }
+
+            const dayOfWeek = new Intl.DateTimeFormat("en-Us",{
+                weekday: "long",
+                timeZone: "UTC"
+                }).format(date);
+
+            const doctorSchedule = await Schedule.findOne({
+                doctor:doctorId,
+                dayOfWeek
+            });
+
+            if(!doctorSchedule){
+                return res.status(200).json({
+                    success: false,
+                    message: "Doctor has no schedule on this day",
+                    availableSlots:[]
+                });
+            }
+
+            if (!doctorSchedule.isAvailable) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Doctor is unavailable on this day",
+                    availableSlots: []
+                });
+            }
+
+            const existingAppointments = await Appointment.find({
+                
+                doctor: doctorId,
+                appointmentDate: date,
+                status: { $ne: "cancelled" }
+            }).select("startingTime endTime");
+
+            const now = new Date();
+
+            const indiaParts = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Asia/Kolkata",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).formatToParts(now);
+
+            const getPart = (parts, type) =>
+                parts.find(part => part.type === type).value;
+
+            const today = `${getPart(indiaParts, "year")}-${getPart(indiaParts, "month")}-${getPart(indiaParts, "day")}`;
+
+            const timeParts = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Asia/Kolkata",
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23"
+            }).formatToParts(now);
+
+            const currentMinutes =
+                Number(getPart(timeParts, "hour")) * 60 +
+                Number(getPart(timeParts, "minute"));
+
+            if (appointmentDate < today) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Cannot check availability for a past date"
+                });
+        }
+
+        //generate available slots for patients
+
+        const availableSlots = [];
+
+        const formatTime = (minutes) => {
+            return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+        };
+
+        for (const session of doctorSchedule.sessions) {
+
+            const [startHour, startMinute] =
+                session.startingTime.split(":").map(Number);
+
+            const [endHour, endMinute] =
+                session.endTime.split(":").map(Number);
+
+            const sessionStart = startHour * 60 + startMinute;
+            const sessionEnd = endHour * 60 + endMinute;
+
+            const slotDuration = Number(session.slotDuration || 30);
+
+            for (
+                let slotStart = sessionStart;
+                slotStart + slotDuration <= sessionEnd;
+                slotStart += slotDuration
+            ) {
+
+                const slotEnd = slotStart + slotDuration;
+
+                const startingTime = formatTime(slotStart);
+                const endTime = formatTime(slotEnd);
+
+                // Check whether this slot overlaps an existing appointment
+
+                const isBooked = existingAppointments.some(appointment => {
+
+                    const [bookedStartHour, bookedStartMinute] =
+                        appointment.startingTime.split(":").map(Number);
+
+                    const [bookedEndHour, bookedEndMinute] =
+                        appointment.endTime.split(":").map(Number);
+
+                    const bookedStart =
+                        bookedStartHour * 60 + bookedStartMinute;
+
+                    const bookedEnd =
+                        bookedEndHour * 60 + bookedEndMinute;
+
+                    return slotStart < bookedEnd && slotEnd > bookedStart;
+                });
+
+                // Skip slots that have already booked today
+                const isPastSlot =
+                    appointmentDate === today && slotStart <= currentMinutes;
+
+                if (!isBooked && !isPastSlot) {
+                    availableSlots.push({
+                        startingTime,
+                        endTime
+                    });
+                }
+            }
+        }
+
+         res.status(200).json({
+            success: true,
+            doctorDetails:{
+                 _id: doctorDetails._id,
+                name: doctorDetails.user.name,
+                department: doctorDetails.department.name,
+                specialization: doctorDetails.specialization,
+                qualification: doctorDetails.qualification,
+                experienceYears: doctorDetails.experienceYears,
+                consultationFee: doctorDetails.consultationFee,
+                bio: doctorDetails.bio
+            },
+            appointmentDate,
+            message: "Available slots fetched successfully",
+            availableSlots
+        });
+
+    } catch (error) {
+         res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    
     }
 
 }

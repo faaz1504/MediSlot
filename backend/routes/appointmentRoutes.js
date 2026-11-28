@@ -1,6 +1,6 @@
 const express = require("express");
 const { verifyToken, AutherizeUser } = require("../middlewares/auth");
-const { viewAllAppointmentsAdmin, viewPatientAppointment, viewDoctorAppointments, viewAppointmentById, bookAppointment, cancelAppointment, rescheduleAppointment, updateAppointmentStatus } = require("../controllers/appointmentController");
+const { viewAllAppointmentsAdmin, viewPatientAppointment, viewDoctorAppointments, viewAppointmentById, bookAppointment, cancelAppointment, rescheduleAppointment, updateAppointmentStatus, getAvailableSlots } = require("../controllers/appointmentController");
 
 const router = express.Router();
 
@@ -19,5 +19,7 @@ router.route("/cancel-appointment/:id").patch(verifyToken,AutherizeUser(["patien
 router.route("/reschedule-appointment/:id").patch(verifyToken,AutherizeUser(["patient" , "admin"]),rescheduleAppointment);
 
 router.route("/update-appointment-status/:id").patch(verifyToken,AutherizeUser(["doctor" , "admin"]),updateAppointmentStatus);
+
+router.route("/available-slots/:doctorId").get(verifyToken,AutherizeUser(["patient"]),getAvailableSlots);
 
 module.exports = router;

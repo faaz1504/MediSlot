@@ -48,7 +48,7 @@ const appointmentSchema = new mongoose.Schema({
             "confirmed",
             "cancelled"
         ],
-        defaut:"pending"
+        default:"pending"
     }
 
 },{
