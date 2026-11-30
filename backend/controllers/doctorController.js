@@ -94,9 +94,40 @@ exports.createDoctor = async(req,res)=>{
 
 };
 
+const escapeRegex = (value) =>{
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
 exports.viewAllDoctors = async(req,res)=>{
 
     try {
+
+        const {
+            search,
+            department,
+            specialization,
+            page=1,
+            limit=10,
+            sortBy,
+            order="asc"
+        } = req.query;
+
+        //validating page
+        const currentPage = Number(page)
+        const doctorsPerPage = Number(limit)
+
+        if(
+            !Number.isInteger(currentPage) ||
+            !Number.isInteger(doctorsPerPage) ||
+            currentPage < 1 ||
+            doctorsPerPage > 50 ||
+            doctorsPerPage > 50
+        ){
+             return res.status(400).json({
+                success:false,
+                message:"Invalid pagination details"
+            })
+        }
         
         const doctors = await Doctor.find({status:true}).populate("user", "name status role")
                                                         .populate("department", "name status");
@@ -106,9 +137,9 @@ exports.viewAllDoctors = async(req,res)=>{
                 success:false,
                 message:"doctor not found"
             });
-        }      
-
-        const activeDoctors = doctors.filter((doctor) =>{
+        }
+        
+            let activeDoctors = doctors.filter((doctor) =>{
             return doctor.user && 
                    doctor.user.status === true &&
                    doctor.user.role === "doctor" &&
@@ -117,11 +148,97 @@ exports.viewAllDoctors = async(req,res)=>{
 
         });
 
+        // search for doctors(department,specialization)
+        if(search && search.trim()){
+
+            const searchRegex = new RegExp(
+                escapeRegex(search.trim()), 
+                "i"
+            );
+
+            activeDoctors = activeDoctors.filter((doctor)=>{
+                return searchRegex.test(doctor.user.name || "") ||
+                        searchRegex.test(doctor.specialization || "") ||
+                        searchRegex.test(doctor.department.name || "") 
+            });
+
+        }
+
+        //filter (department)
+        if(department){
+
+            activeDoctors = activeDoctors.filter((doctor)=>{
+                return doctor.department._id.toString() === department;
+            
+            });
+
+        }
+
+        //filter (specialization)
+        if(specialization && specialization.trim()){
+
+            const specializationRegex = new RegExp(
+                escapeRegex(specialization.trim()), 
+                "i"
+            );
+
+            activeDoctors = activeDoctors.filter((doctor)=>{
+                
+                return specializationRegex.test(doctor.specialization || "")
+
+            });
+
+        }
+
+        if (sortBy === "name") {
+
+            if (!["asc", "desc"].includes(order)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid sorting order"
+                });
+            }
+
+            activeDoctors.sort((a, b) => {
+
+                const nameA = (a.user?.name || "").toLowerCase();
+                const nameB = (b.user?.name || "").toLowerCase();
+
+                if (order.toLowerCase() === "asc") {
+                    return nameA.localeCompare(nameB);
+                } else {
+                    return nameB.localeCompare(nameA);
+                }
+
+            });
+        }
+
+        //page
+        const totalDoctors = activeDoctors.length;
+
+        const totalPages = Math.ceil(
+            totalDoctors / doctorsPerPage
+        );
+
+        const skip = (currentPage - 1) * doctorsPerPage;
+
+        const  paginatedDoctor = activeDoctors.slice(
+            skip,
+            skip + doctorsPerPage
+        );
+
+
+
         
         res.status(200).json({
             success:true,
-            count:activeDoctors.length,
-            doctors:activeDoctors
+            totalDoctors,
+            currentPage,
+            totalPages,
+            limit:doctorsPerPage,
+            order,
+            count:paginatedDoctor.length,
+            doctors:paginatedDoctor
         });
 
         } catch (error) {

@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.route("/create-doctor").post(verifyToken,AutherizeUser(["admin"]),createDoctor);
 
-router.route("/view-doctors").get(verifyToken,AutherizeUser(["admin"]),viewAllDoctors);
+router.route("/view-all-doctors").get(verifyToken,AutherizeUser(["admin","patient"]),viewAllDoctors);
 
 router.route("/view-doctors/:id").get(verifyToken,AutherizeUser(["admin"]),viewDoctorById);
 

@@ -25,7 +25,7 @@ exports.bookAppointment = async (req,res) =>{
         // check patient account--->
         const patientUser = await User.findById(patient);
 
-        if(!patientUser || patientUser.role !== "patient" || patientUser.status === false){
+        if(!patientUser || patientUser.role !== "patient" || patientUser.status !== true){
             return res.status(403).json({
                 success:false,
                 message:"Invalid or inactive patient account"
@@ -598,7 +598,7 @@ exports.rescheduleAppointment = async (req,res)=>{
         ){
              return res.status(400).json({
                 success: false,
-                message: "this appointment cannot be reschedule"
+                message: "this appointment is completed or cancelled"
             });
         }
 
@@ -1044,7 +1044,7 @@ exports.getAvailableSlots = async (req,res) =>{
             success: true,
             doctorDetails:{
                  _id: doctorDetails._id,
-                name: doctorDetails.user.name,
+                name: doctorUser.name,
                 department: doctorDetails.department.name,
                 specialization: doctorDetails.specialization,
                 qualification: doctorDetails.qualification,
@@ -1053,6 +1053,7 @@ exports.getAvailableSlots = async (req,res) =>{
                 bio: doctorDetails.bio
             },
             appointmentDate,
+            schedule: doctorSchedule._id,
             message: "Available slots fetched successfully",
             availableSlots
         });
