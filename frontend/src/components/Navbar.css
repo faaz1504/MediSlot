@@ -1,0 +1,272 @@
+/* MediSlot Navbar — Responsive Single-Tree Layout & Accessible Popover Menu */
+
+.medislot-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  inline-size: 100%;
+  background-color: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(12px);
+  border-block-end: 1px solid rgb(226 232 240 / 0.85);
+  box-shadow: 0 1px 3px 0 rgb(15 23 42 / 0.04);
+}
+
+.medislot-header-inner {
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  min-block-size: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* Keep top-level row items naturally sized so fit measurement is exact */
+.medislot-header-inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.medislot-header.is-measuring,
+.medislot-header.is-measuring * {
+  transition: none !important;
+}
+
+/* Collapsed by default until script verifies inline fit */
+.medislot-nav {
+  display: flex;
+  align-items: center;
+}
+
+.medislot-menu-btn {
+  anchor-name: --medislot-menu-btn;
+  min-block-size: 2.5rem;
+  min-inline-size: 2.75rem;
+}
+
+/* Narrow / collapsed popover panel */
+.medislot-menu {
+  position: fixed;
+  inset: auto;
+  /* Fixed offset fallback for browsers without CSS Anchor Positioning */
+  inset-block-start: 4.75rem;
+  inset-block-start: anchor(--medislot-menu-btn bottom);
+  inset-inline-end: clamp(1rem, 3vw, 2rem);
+  inline-size: min(86dvw, 21rem);
+  max-inline-size: calc(100dvw - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 6rem);
+  margin: 0;
+  margin-block-start: 0.5rem;
+  padding: 0.75rem;
+  overflow: auto;
+  list-style: none;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow:
+    0 20px 25px -5px rgb(15 23 42 / 0.1),
+    0 8px 10px -6px rgb(15 23 42 / 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.medislot-menu:not([popover]):is([hidden]) {
+  display: none;
+}
+
+.medislot-menu::backdrop {
+  background: rgb(15 23 42 / 0.18);
+  backdrop-filter: blur(2px);
+}
+
+.medislot-menu > li {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.medislot-auth-start {
+  margin-block-start: 0.5rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid #f1f5f9;
+}
+
+.medislot-nav-link,
+.medislot-login-btn,
+.medislot-register-btn {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.medislot-login-btn,
+.medislot-register-btn {
+  justify-content: center;
+  inline-size: 100%;
+}
+
+/* Active page styling hook (uses background pill + border + bar, never color alone) */
+.medislot-nav-link {
+  position: relative;
+}
+
+.medislot-nav-link[aria-current="page"] {
+  color: #0f766e;
+  background-color: #f0fdfa;
+  border-color: #99f6e4;
+  font-weight: 600;
+}
+
+.medislot-nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0.375rem;
+  inset-inline-start: 0.875rem;
+  inset-inline-end: 0.875rem;
+  block-size: 2px;
+  border-radius: 9999px;
+  background-color: #0d9488;
+}
+
+/* Wide inline layout when header contents fit cleanly */
+.medislot-header.is-wide .medislot-nav {
+  flex: 1 1 0%;
+}
+
+.medislot-header.is-wide .medislot-menu-btn {
+  display: none;
+}
+
+.medislot-header.is-wide .medislot-menu {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.375rem;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.medislot-header.is-wide .medislot-menu::backdrop {
+  display: none;
+}
+
+/* Center nav links and pin Login / Register cleanly to the right */
+.medislot-header.is-wide .medislot-nav-start {
+  margin-inline-start: auto;
+}
+
+.medislot-header.is-wide .medislot-auth-start {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+  margin-inline-start: auto;
+}
+
+.medislot-header.is-wide .medislot-nav-link {
+  min-block-size: 2.5rem;
+}
+
+.medislot-header.is-wide .medislot-nav-link[aria-current="page"]::after {
+  inset-block-end: 0.25rem;
+}
+
+.medislot-header.is-wide .medislot-login-btn,
+.medislot-header.is-wide .medislot-register-btn {
+  min-block-size: 2.5rem;
+  inline-size: auto;
+  margin-inline-start: 0.375rem;
+}
+
+.medislot-header.is-wide .medislot-auth-start .medislot-login-btn {
+  margin-inline-start: 0;
+}
+
+/* Focus visibility & coarse touch target spacing */
+.medislot-header :where(a, button):focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .medislot-menu-btn,
+  .medislot-nav-link,
+  .medislot-login-btn,
+  .medislot-register-btn {
+    min-block-size: 2.75rem;
+  }
+}
+
+/* Smooth popover entry/exit transitions for motion-safe browsers */
+@media (prefers-reduced-motion: no-preference) {
+  .medislot-header:not(.is-wide) .medislot-menu[popover] {
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition:
+      opacity 180ms ease,
+      translate 180ms ease,
+      display 180ms ease,
+      overlay 180ms ease;
+    transition-behavior: allow-discrete;
+  }
+
+  .medislot-header:not(.is-wide) .medislot-menu[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .medislot-header:not(.is-wide) .medislot-menu[popover]::backdrop {
+    background: rgb(15 23 42 / 0);
+    transition:
+      background-color 180ms ease,
+      display 180ms ease,
+      overlay 180ms ease;
+    transition-behavior: allow-discrete;
+  }
+
+  .medislot-header:not(.is-wide) .medislot-menu[popover]:is(:popover-open, .\:popover-open)::backdrop {
+    background: rgb(15 23 42 / 0.18);
+  }
+}
+
+@starting-style {
+  .medislot-header:not(.is-wide) .medislot-menu[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+
+  .medislot-header:not(.is-wide) .medislot-menu[popover]:is(:popover-open, .\:popover-open)::backdrop {
+    background: rgb(15 23 42 / 0);
+  }
+}
+
+/* Windows High Contrast / Forced Colors support */
+@media (forced-colors: active) {
+  .medislot-header {
+    border-block-end: 1px solid CanvasText;
+  }
+
+  .medislot-menu {
+    border: 1px solid CanvasText;
+  }
+
+  .medislot-nav-link[aria-current="page"] {
+    border: 1px solid Highlight;
+  }
+
+  .medislot-nav-link[aria-current="page"]::after {
+    background-color: Highlight;
+  }
+}
