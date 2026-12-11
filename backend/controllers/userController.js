@@ -3,9 +3,9 @@ const User = require('../models/user');
 
 exports.createUser = async (req,res) =>{
     try {
-        console.log("body--->",req.body);
+        // console.log("body--->",req.body);
 
-        const {name,email,password} = req.body;
+        const {name,email,password,phone} = req.body;
         if(!name || !email || !password){
             return res.status(400).json({
                 success:false,
@@ -13,12 +13,21 @@ exports.createUser = async (req,res) =>{
             });
         }
 
-        const user = await User.create(req.body)
+        const user = await User.create({
+            name,
+            email,
+            password,
+            phone
+        });
+
+            const newUser = user.toObject();
+
+            delete newUser.password;
 
         res.status(201).json({
             success:true,
             message:"user created successfully",
-            user
+            user:newUser
         });
 
     } catch (error) {
@@ -144,7 +153,9 @@ try {
             })
         }
 
+        const newUser = user.toObject();
 
+        delete newUser.password;
 
 
 
@@ -156,7 +167,7 @@ try {
         }).json({
             success:true,
             message:"user logged in successfully",
-            user
+            user:newUser
         })
 
 } catch (error) {
@@ -281,6 +292,38 @@ exports.Logout = (req,res) =>{
         res.status(400).json({
             success:false,
             message:error.message
+            
+          });
+    }
+
+}
+
+exports.getCurrentUser = async(req,res) =>{
+
+    try {
+        
+        const user = await User.findById(req.userId).select("-password");
+
+        if(!user){
+            return res.status(404).json({
+                success:false,
+                message:"user not found"
+            })
+        }
+
+            res.status(200).json({
+            success:true,
+            user
+        })
+
+
+    } catch (error) {
+
+        console.error(error)
+
+         res.status(500).json({
+            success:false,
+            message:"server error"
             
           });
     }

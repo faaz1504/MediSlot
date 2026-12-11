@@ -1045,7 +1045,7 @@ exports.getAvailableSlots = async (req,res) =>{
             doctorDetails:{
                  _id: doctorDetails._id,
                 name: doctorUser.name,
-                department: doctorDetails.department.name,
+                department:department.name,
                 specialization: doctorDetails.specialization,
                 qualification: doctorDetails.qualification,
                 experienceYears: doctorDetails.experienceYears,

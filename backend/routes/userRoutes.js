@@ -1,5 +1,5 @@
 const express = require('express');
-const { createUser, getAllUsers, LoginUser, getUserById, updateUserRole, updateUserStatus, Logout } = require('../controllers/userController');
+const { createUser, getAllUsers, LoginUser, getUserById, updateUserRole, updateUserStatus, Logout, getCurrentUser } = require('../controllers/userController');
 const { verifyToken, AutherizeUser } = require('../middlewares/auth');
 
 const   router = express.Router();
@@ -17,6 +17,8 @@ router.route("/update-role/:id").patch(verifyToken,AutherizeUser(["admin"]),upda
 router.route("/update-status/:id").patch(verifyToken,AutherizeUser(["admin"]),updateUserStatus)
 
 router.route("/logout").post(Logout)
+
+router.route("/me").get(verifyToken,getCurrentUser)
 
 
 module.exports = router;

@@ -10,6 +10,8 @@ router.route("/view-all-doctors").get(viewAllDoctors);
 
 router.route("/view-doctors/:id").get(verifyToken, AutherizeUser(["admin"]), viewDoctorById);
 
+router.route("/view-doctor-profile/:id").get(viewDoctorById);
+
 router.route("/view-doctors-admin").get(verifyToken, AutherizeUser(["admin", "patient"]), viewDoctorsAdmin);
 
 router.route("/view-doctors-by-department/:id").get(verifyToken, AutherizeUser(["admin"]), viewDoctorByDepartment);

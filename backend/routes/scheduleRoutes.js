@@ -8,6 +8,8 @@ router.route("/create-schedule").post(verifyToken,AutherizeUser(["admin"]),creat
 
 router.route("/doctor-schedules/:id").get(verifyToken,AutherizeUser(["admin","doctor"]),viewDoctorSchedule);
 
+router.route("/public-doctor-schedules/:id").get(viewDoctorSchedule);
+
 router.route("/my-schedules").get(verifyToken,AutherizeUser(["doctor"]),viewMySchedule)
 
 router.route("/all-schedules-admin").get(verifyToken,AutherizeUser(["admin"]),viewAllScheduleAdmin);

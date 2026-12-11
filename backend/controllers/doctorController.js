@@ -278,7 +278,7 @@ exports.viewDoctorById = async (req,res) =>{
             doctor.user.status === false ||
             doctor.user.role !== "doctor" ||
             !doctor.department ||
-            doctor.department.status === "false"
+            doctor.department.status === false
         ){
             return res.status(404).json({
                 success:false,
