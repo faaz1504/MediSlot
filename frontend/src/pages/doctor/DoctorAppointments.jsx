@@ -400,4 +400,4 @@ const filteredAppointments = appointments.filter((appointment) => {
 
 };
 
-export default DoctorAppointments
+export default DoctorAppointments;

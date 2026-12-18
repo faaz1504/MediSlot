@@ -14,7 +14,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import DoctorDashboard from "./pages/doctor/DoctorDashboard";
 import BookAppointment from "./pages/public/BookAppointment";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
-import PatientDashboard from "./pages/patient/patientDashboard";
+import PatientDashboard from "./pages/patient/PatientDashboard";
 import PublicLayout from "./layouts/PublicLayout";
 import PatientLayout from "./layouts/PatientLayout";
 import DoctorLayout from "./layouts/DoctorLayout";
