@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import api from "../services/api";
-import { login } from "../redux/slices/authSlice";
+import api from "../../services/api";
+import { login } from "../../redux/slices/authSlice";
 import * as Yup from "yup";
 import {useFormik} from "formik";
 

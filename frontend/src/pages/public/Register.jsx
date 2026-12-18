@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Link } from "react-router-dom";
-import api from "../services/api";
+import api from "../../services/api";
 
 //validation schema
 const registerValidationSchema = Yup.object({

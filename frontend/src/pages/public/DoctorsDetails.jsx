@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import api from "../services/api";
+import api from "../../services/api";
 import { useSelector } from "react-redux";
 
 function DoctorsDetails() {
@@ -248,9 +248,9 @@ function DoctorsDetails() {
                                 Professional Information
                             </h3>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 auto-rows-fr">
 
-                                <div className="bg-slate-50 rounded-xl p-5">
+                                <div className="bg-slate-50 rounded-xl p-5 h-full">
                                     <p className="text-sm text-slate-500 mb-2">
                                         Specialization
                                     </p>
@@ -261,7 +261,7 @@ function DoctorsDetails() {
                                 </div>
 
 
-                                <div className="bg-slate-50 rounded-xl p-5">
+                                <div className="bg-slate-50 rounded-xl p-5 h-full">
                                     <p className="text-sm text-slate-500 mb-2">
                                         Department
                                     </p>
@@ -272,7 +272,7 @@ function DoctorsDetails() {
                                 </div>
 
 
-                                <div className="bg-slate-50 rounded-xl p-5">
+                                <div className="bg-slate-50 rounded-xl p-5 h-full">
                                     <p className="text-sm text-slate-500 mb-2">
                                         Qualification
                                     </p>
@@ -283,7 +283,7 @@ function DoctorsDetails() {
                                 </div>
 
 
-                                <div className="bg-slate-50 rounded-xl p-5">
+                                <div className="bg-slate-50 rounded-xl p-5 h-full">
                                     <p className="text-sm text-slate-500 mb-2">
                                         Experience
                                     </p>
@@ -408,73 +408,80 @@ function DoctorsDetails() {
 
                 {/* Doctor Schedule */}
 
-<div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mt-8">
+        
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mt-8">
 
-    <h2 className="text-2xl font-bold text-slate-800 mb-2">
-        Doctor Availability
-    </h2>
+        <h2 className="text-2xl font-bold text-slate-800 mb-2">
+            Doctor Availability
+        </h2>
 
-    <p className="text-slate-500 mb-6">
-        Check the doctor's available days and consultation sessions.
-    </p>
-
-    {scheduleLoading ? (
-
-        <p>Loading schedules...</p>
-
-    ) : scheduleError ? (
-
-        <p className="text-red-500">{scheduleError}</p>
-
-    ) : schedules.length === 0 ? (
-
-        <p className="text-slate-500">
-            No schedules available.
+        <p className="text-slate-500 mb-6">
+            Check the doctor's available days and consultation sessions.
         </p>
 
-    ) : (
+        {scheduleLoading ? (
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <p>Loading schedules...</p>
 
-            {schedules.map((schedule)=>(
+        ) : scheduleError ? (
 
-                <div
-                    key={schedule._id}
-                    className="border border-slate-200 rounded-xl p-5"
-                >
+            <p className="text-red-500">{scheduleError}</p>
 
-                    <h3 className="font-bold text-lg text-slate-800">
-                        {schedule.dayOfWeek}
-                    </h3>
+        ) : schedules.length === 0 ? (
 
-                    <p className={`text-sm font-medium mt-2 ${
-                        schedule.isAvailable
-                            ? "text-green-600"
-                            : "text-red-500"
-                    }`}>
-                        {schedule.isAvailable ? "Available" : "Unavailable"}
-                    </p>
+            <p className="text-slate-500">
+                No schedules available.
+            </p>
 
-                    <div className="mt-4 space-y-2">
+        ) : (
 
-                        {schedule.sessions.map((session,index)=>(
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-fr">
 
-                            <div
+                {schedules.map((schedule)=>(
+
+                    <div
+                        key={schedule._id}
+                        className="border border-slate-200 rounded-xl p-5 h-full flex flex-col"
+                    >
+
+                        <h3 className="font-bold text-lg text-slate-800">
+                            {schedule.dayOfWeek}
+                        </h3>
+
+                        <p className={`text-sm font-medium mt-2 ${
+                            schedule.isAvailable
+                                ? "text-green-600"
+                                : "text-red-500"
+                        }`}>
+                            {schedule.isAvailable ? "Available" : "Unavailable"}
+                        </p>
+
+                        <div className="mt-4 space-y-2">
+
+                            {schedule.sessions.map((session,index)=>(
+
+                                <div
                                 key={index}
-                                className="bg-slate-50 rounded-lg p-3 text-sm text-slate-600"
+                                className="bg-slate-50 rounded-lg p-3 text-sm text-slate-600 flex justify-between items-center gap-2"
                             >
-                                {session.startingTime} - {session.endTime}
+                                <span>
+                                    {session.startingTime} - {session.endTime}
+                                </span>
+
+                                <span className="text-xs text-slate-400 whitespace-nowrap">
+                                    {session.slotDuration} min slots
+                                </span>
                             </div>
 
-                        ))}
+                            ))}
+
+                        </div>
 
                     </div>
 
-                </div>
+                ))}
 
-            ))}
-
-        </div>
+            </div>
 
     )}
 

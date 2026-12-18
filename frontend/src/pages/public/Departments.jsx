@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../services/api";
+import api from "../../services/api";
 
 function Departments() {
 
@@ -56,7 +56,7 @@ function Departments() {
                 Medical Departments
             </h1>
 
-            <p className="text-gray-500 mb-8">
+            <p className="text-gray-500 mt-3 flex-grow">
                 Explore our medical departments and find the right specialist.
             </p>
 
@@ -66,13 +66,13 @@ function Departments() {
 
             ) : (
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 auto-rows-fr">
 
                     {departments.map((department)=>(
 
                         <div
                             key={department._id}
-                            className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm"
+                            className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm h-full min-h-[220px] flex flex-col"
                         >
 
                             <h2 className="text-xl font-bold">
@@ -85,7 +85,7 @@ function Departments() {
 
                             <Link
                                 to={`/doctors?department=${department._id}`}
-                                className="block text-center bg-blue-600 text-white py-2 rounded-lg mt-5"
+                                className="block text-center bg-blue-600 text-white py-2 rounded-lg mt-auto"
                             >
                                 View Doctors
                             </Link>

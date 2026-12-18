@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import api from "../services/api";
+import api from "../../services/api";
+
 
 //validation schema
 const appointmentValidationSchema = Yup.object({
@@ -197,7 +198,7 @@ function BookAppointment() {
     const today = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2,"0")}-${String(currentDate.getDate()).padStart(2,"0")}`;
 
     if(loading) {
-        return <div className="text-center p-10">Loading doctor details...</div>;
+        return <div className="text-center p-10">Loading appointments...</div>;
     }
 
     if(error || !doctor) {
@@ -206,7 +207,7 @@ function BookAppointment() {
 
     return(
 
-        <div className="min-h-screen bg-slate-50 py-12 px-6">
+        <div className="min-h-screen bg-slate-50 py-8 sm:py-12 px-4 sm:px-6">
 
             <div className="max-w-4xl mx-auto">
 
@@ -316,7 +317,7 @@ function BookAppointment() {
                                                 setBookingError("");
                                                 setBookingSuccess("");
                                             }}
-                                            className={`border rounded-lg p-3 text-sm font-medium transition-colors ${
+                                            className={`border rounded-lg p-3 min-h-[48px] flex items-center justify-center text-center text-sm font-medium transition-colors ${
                                                 selectedSlot?.startingTime === slot.startingTime &&
                                                 selectedSlot?.endTime === slot.endTime
                                                     ? "bg-blue-600 text-white border-blue-600"
@@ -344,8 +345,8 @@ function BookAppointment() {
 
                             <div className="bg-blue-50 rounded-xl p-4 mb-6">
 
-                                <p className="text-sm text-blue-700 font-medium">
-                                    Selected Appointment Time
+                                <p className="text-sm text-blue-700 mt-2">
+                                    Appointment Date: {selectedDate}
                                 </p>
 
                                 <p className="text-lg font-bold text-blue-800 mt-1">

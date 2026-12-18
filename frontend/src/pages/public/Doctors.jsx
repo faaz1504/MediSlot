@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link,  useSearchParams } from "react-router-dom";
-import api from "../services/api";
+import api from "../../services/api";
 
 
 function Doctors() {
@@ -133,7 +133,7 @@ function Doctors() {
 
                 <form onSubmit={handleSearch} className="bg-white p-5 rounded-xl border mb-8">
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
 
                         <input
                             type="text"
@@ -203,7 +203,7 @@ function Doctors() {
 
                     <div
                         key={doctor._id}
-                        className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm"
+                        className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm h-full min-h-[260px] flex flex-col"
                     >
 
                         <h2 className="text-xl font-bold">
@@ -228,7 +228,7 @@ function Doctors() {
 
                         <Link
                             to={`/doctors/${doctor._id}`}
-                            className="block text-center bg-blue-600 text-white py-2 rounded-lg mt-5"
+                            className="block text-center bg-blue-600 text-white py-2 rounded-lg mt-auto"
                         >
                             View Profile
                         </Link>

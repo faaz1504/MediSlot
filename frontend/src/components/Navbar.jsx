@@ -199,36 +199,65 @@ const handleLogout = async() => {
           </button>
 
           <ul ref={menuRef} id="medislot-nav-menu" className="medislot-menu">
-            <li className="medislot-nav-start">
-              <Link
-                to="/"
-                onClick={closeCollapsedMenu}
-                aria-current={isPathActive("/") ? "page" : undefined}
-                className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
-              >
-                Home
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/doctors"
-                onClick={closeCollapsedMenu}
-                aria-current={isPathActive("/doctors") ? "page" : undefined}
-                className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
-              >
-                Find Doctors
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/departments"
-                onClick={closeCollapsedMenu}
-                aria-current={isPathActive("/departments") ? "page" : undefined}
-                className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
-              >
-                Departments
-              </Link>
-            </li>
+            
+            {(!isAuthenticated || user?.role === "patient") && (
+
+                <>
+
+                    <li className="medislot-nav-start">
+                        <Link
+                            to="/"
+                            onClick={closeCollapsedMenu}
+                            aria-current={isPathActive("/") ? "page" : undefined}
+                            className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                        >
+                            Home
+                        </Link>
+                    </li>
+
+                    <li>
+                        <Link
+                            to="/doctors"
+                            onClick={closeCollapsedMenu}
+                            aria-current={isPathActive("/doctors") ? "page" : undefined}
+                            className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                        >
+                            Find Doctors
+                        </Link>
+                    </li>
+
+                    <li>
+                        <Link
+                            to="/departments"
+                            onClick={closeCollapsedMenu}
+                            aria-current={isPathActive("/departments") ? "page" : undefined}
+                            className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                        >
+                            Departments
+                        </Link>
+                    </li>
+
+                </>
+
+            )}  
+
+            {/* patient navbar */}
+
+            {isAuthenticated && user?.role === "patient" && (
+
+                  <li>
+                      <Link
+                          to="/patient/dashboard"
+                          onClick={closeCollapsedMenu}
+                          aria-current={isPathActive("/patient/dashboard") ? "page" : undefined}
+                          className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                      >
+                          Dashboard
+                      </Link>
+                  </li>
+
+              )}
+              
             {isAuthenticated && user?.role === "patient" && (
 
                 <li>
@@ -243,6 +272,146 @@ const handleLogout = async() => {
                 </li>
 
             )}
+                
+                {/* doctor navbar */}
+
+                {isAuthenticated && user?.role === "admin" && (
+
+                <li>
+                    <Link
+                        to="/admin/dashboard"
+                        onClick={closeCollapsedMenu}
+                        aria-current={isPathActive("/admin/dashboard") ? "page" : undefined}
+                        className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                    >
+                        Dashboard
+                    </Link>
+                </li>
+
+            )}
+
+            {isAuthenticated && user?.role === "admin" && (
+
+              <li>
+                  <Link
+                      to="/admin/departments"
+                      onClick={closeCollapsedMenu}
+                      aria-current={isPathActive("/admin/departments") ? "page" : undefined}
+                      className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                  >
+                       Departments
+                  </Link>
+              </li>
+
+          )}
+
+              {isAuthenticated && user?.role === "admin" && (
+
+                <li>
+                    <Link
+                        to="/admin/users"
+                        onClick={closeCollapsedMenu}
+                        aria-current={isPathActive("/admin/users") ? "page" : undefined}
+                        className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                    >
+                         Users
+                    </Link>
+                </li>
+
+                )}
+
+                {isAuthenticated && user?.role === "admin" && (
+
+                <li>
+                    <Link
+                        to="/admin/doctors"
+                        onClick={closeCollapsedMenu}
+                        aria-current={isPathActive("/admin/doctors") ? "page" : undefined}
+                        className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                    >
+                         Doctors
+                    </Link>
+                </li>
+
+                )}
+
+                {isAuthenticated && user?.role === "admin" && (
+
+                <li>
+                    <Link
+                        to="/admin/appointments"
+                        onClick={closeCollapsedMenu}
+                        aria-current={isPathActive("/admin/appointments") ? "page" : undefined}
+                        className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                    >
+                         Appointments
+                    </Link>
+                </li>
+
+                )}
+
+                {isAuthenticated && user?.role === "admin" && (
+
+                <li>
+                    <Link
+                        to="/admin/schedules"
+                        onClick={closeCollapsedMenu}
+                        aria-current={isPathActive("/admin/schedules") ? "page" : undefined}
+                        className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                    >
+                         Schedules
+                    </Link>
+                </li>
+
+                )}
+                
+
+                {isAuthenticated && user?.role === "doctor" && (
+
+                <li>
+                    <Link
+                        to="/doctor/dashboard"
+                        onClick={closeCollapsedMenu}
+                        aria-current={isPathActive("/doctor/dashboard") ? "page" : undefined}
+                        className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                    >
+                        Dashboard
+                    </Link>
+                </li>
+
+            )}
+
+            {isAuthenticated && user?.role === "doctor" && (
+
+            <li>
+                <Link
+                    to="/doctor/appointments"
+                    onClick={closeCollapsedMenu}
+                    aria-current={isPathActive("/doctor/appointments") ? "page" : undefined}
+                    className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                >
+                    My Appointments
+                </Link>
+            </li>
+
+        )}
+
+          {isAuthenticated && user?.role === "doctor" && (
+
+            <li>
+                <Link
+                    to="/doctor/schedule"
+                    onClick={closeCollapsedMenu}
+                    aria-current={isPathActive("/doctor/schedule") ? "page" : undefined}
+                    className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                >
+                    My Schedule
+                </Link>
+            </li>
+
+        )}
+
+            {/* admin navbar */}
 
             {/* Authentication Actions */}
            
