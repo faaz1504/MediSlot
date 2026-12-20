@@ -130,8 +130,7 @@ exports.viewDoctorSchedule = async(req,res) =>{
             "Wednesday",
             "Thursday",
             "Friday",
-            "Saturday",
-            "Sunday"
+            "Saturday"
         ];
 
         schedules.sort((a,b)=>{
@@ -189,8 +188,7 @@ exports.viewMySchedule = async(req,res) =>{
             "Wednesday",
             "Thursday",
             "Friday",
-            "Saturday",
-            "Sunday"
+            "Saturday"
         ];
 
         schedules.sort((a,b)=>{
@@ -333,8 +331,7 @@ exports.viewAllScheduleAdmin = async(req,res)=>{
                     "Wednesday",
                     "Thursday",
                     "Friday",
-                    "Saturday",
-                    "Sunday"
+                    "Saturday"
                 ];
 
                 schedules.sort((a,b)=>{

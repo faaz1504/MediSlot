@@ -13,8 +13,8 @@ exports.createDoctor = async(req,res)=>{
            !department ||
            !specialization ||
            !qualification ||
-           !experienceYears == null || 
-           !consultationFee == null ||
+           experienceYears == null || 
+           consultationFee == null ||
            !bio
         ){
             return res.status(400).json({
@@ -47,7 +47,7 @@ exports.createDoctor = async(req,res)=>{
             });
         }
 
-        if(!doctorDepartment.status === "false"){
+        if(doctorDepartment.status !== true){
              return res.status(400).json({
                 success:false,
                 message:"Department is Inactive"
@@ -349,7 +349,6 @@ exports.updateDoctor = async (req,res) =>{
         if(!department ||
             !specialization ||
             !qualification ||
-            !experienceYears ||
             !experienceYears ||
             !consultationFee ||
             !bio

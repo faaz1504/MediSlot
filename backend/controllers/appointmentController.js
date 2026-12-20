@@ -400,11 +400,9 @@ exports.viewDoctorAppointments = async (req,res)=>{
             });
         }
 
-        console.log("Logged-in User ID:", userId);
-console.log("Logged-in Doctor ID:", doctor._id);
-         
+        
 
-        const appointments = await Appointment.find({
+         const appointments = await Appointment.find({
                 doctor:doctor._id
             })
 
@@ -416,7 +414,7 @@ console.log("Logged-in Doctor ID:", doctor._id);
             appointmentDate: 1,
             startingTime: 1
         });
-        console.log("Matched Appointments:", appointments);
+        
 
         res.status(200).json({
             success:true,

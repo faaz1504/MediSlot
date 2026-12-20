@@ -16,8 +16,7 @@ const scheduleSchema = new mongoose.Schema({
             "Wednesday",
             "Thursday",
             "Friday",
-            "Saturday",
-            "Sunday"
+            "Saturday"
         ],
 
         required:true
