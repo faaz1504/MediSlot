@@ -19,7 +19,7 @@ import PublicLayout from "./layouts/PublicLayout";
 import PatientLayout from "./layouts/PatientLayout";
 import DoctorLayout from "./layouts/DoctorLayout";
 import AdminLayout from "./layouts/AdminLayout";
-import DoctorAppointments from "./pages/doctor/doctorAppointments";
+import DoctorAppointments from "./pages/doctor/DoctorAppointments";
 import MySchedule from "./pages/doctor/MySchedule";
 import ManageDepartment from "./pages/Admin/ManageDepartment";
 import ManageUsers from "./pages/Admin/ManageUsers";
