@@ -200,7 +200,7 @@ const handleLogout = async() => {
 
           <ul ref={menuRef} id="medislot-nav-menu" className="medislot-menu">
             
-            {(!isAuthenticated || user?.role === "patient") && (
+            {!isAuthenticated && (
 
                 <>
 
@@ -215,6 +215,8 @@ const handleLogout = async() => {
                         </Link>
                     </li>
 
+                    {(!isAuthenticated || user?.role === "patient") && (
+                <>
                     <li>
                         <Link
                             to="/doctors"
@@ -236,6 +238,8 @@ const handleLogout = async() => {
                             Departments
                         </Link>
                     </li>
+                </>
+            )}
 
                 </>
 
@@ -257,6 +261,23 @@ const handleLogout = async() => {
                   </li>
 
               )}
+
+              {isAuthenticated && user?.role === "patient" && (
+
+                <li>
+                    <Link
+                            to="/doctors"
+                            onClick={closeCollapsedMenu}
+                            aria-current={isPathActive("/doctors") ? "page" : undefined}
+                            className="medislot-nav-link rounded-xl border border-transparent px-3.5 py-2 text-[15px] font-medium text-slate-600 transition-colors duration-150 hover:bg-blue-50/70 hover:text-blue-700"
+                        >
+                            Find Doctors
+                        </Link>
+                    
+                </li>
+                
+
+            )}
               
             {isAuthenticated && user?.role === "patient" && (
 
@@ -269,9 +290,13 @@ const handleLogout = async() => {
                     >
                         Appointments
                     </Link>
+                    
                 </li>
+                
 
             )}
+
+            
                 
                 {/* doctor navbar */}
 

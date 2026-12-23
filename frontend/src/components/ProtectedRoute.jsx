@@ -1,7 +1,9 @@
 import { useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
+import { Navigate} from "react-router-dom";
 
 function ProtectedRoute({allowedRoles, children}){
+
+    
 
     const {user, isAuthenticated} = useSelector((state) =>state.auth);
 
@@ -13,7 +15,7 @@ function ProtectedRoute({allowedRoles, children}){
     }
 
     if(!isAuthenticated){
-        return <Navigate to="/" replace />
+        return <Navigate to="/login" replace />
     }
 
     if(!user || !allowedRoles.includes(user.role)){

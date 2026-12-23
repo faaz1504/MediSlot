@@ -379,10 +379,10 @@ function Appointments() {
 
                     <button
                         onClick={()=>setFilter("upcoming")}
-                        className={`px-5 py-2 rounded-lg font-semibold text-sm ${
-                            setFilter === "upcoming"
+                        className={`px-5 py-2 rounded-lg font-semibold border-blue-600 text-sm ${
+                            filter === "upcoming"
                                 ? "bg-blue-600 text-white"
-                                : "bg-white text-slate-600 border border-slate-200"
+                                : "bg-white text-slate-600 border border-slate-200 hover:border-blue-500 hover:text-blue-600"
                         }`}
                     >
                         Upcoming
@@ -391,9 +391,9 @@ function Appointments() {
                     <button
                         onClick={()=>setFilter("completed")}
                         className={`px-5 py-2 rounded-lg font-semibold text-sm ${
-                            setFilter === "completed"
+                            filter === "completed"
                                 ? "bg-blue-600 text-white"
-                                : "bg-white text-slate-600 border border-slate-200"
+                                : "bg-white text-slate-600 border border-slate-200 hover:border-blue-500 hover:text-blue-600"
                         }`}
                     >
                         Completed
@@ -402,9 +402,9 @@ function Appointments() {
                     <button
                         onClick={()=>setFilter("cancelled")}
                         className={`px-5 py-2 rounded-lg font-semibold text-sm ${
-                            setFilter === "cancelled"
-                                ? "bg-blue-600 text-white"
-                                : "bg-white text-slate-600 border border-slate-200"
+                            filter === "cancelled"
+                                ? "bg-blue-600 text-white border-blue-600"
+                                : "bg-white text-slate-600 border border-slate-200 hover:border-blue-500 hover:text-blue-600"
                         }`}
                     >
                         Cancelled

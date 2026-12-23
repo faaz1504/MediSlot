@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import  Home from "./pages/public/Home";
 import Login from "./pages/public/Login";
 import Register from "./pages/public/Register";
@@ -6,10 +6,10 @@ import Doctors from "./pages/public/Doctors";
 import DoctorsDetails from "./pages/public/DoctorsDetails";
 import Departments from "./pages/public/Departments";
 import Appointments from "./pages/patient/Appointments";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import api from "./services/api";
-import { login } from "./redux/slices/authSlice";
+import { login,logout } from "./redux/slices/authSlice";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DoctorDashboard from "./pages/doctor/DoctorDashboard";
 import BookAppointment from "./pages/public/BookAppointment";
@@ -43,17 +43,40 @@ function App(){
 
           dispatch(login(response.data.user))
 
-      } catch (error) {
-        
-      }finally{
-        setCheckingAuth(false)
-      }
+          } catch(error) {
+        if(error.response?.status === 401){
+            dispatch(logout());
+        } else {
+            console.error(error);
+          }
+        } finally {
+            setCheckingAuth(false);
+      } 
 
     }
 
     checkAuth();
 
   },[dispatch]);
+
+  function HomeRoute() {
+
+    const {user, isAuthenticated} = useSelector((state) => state.auth);
+
+    if(isAuthenticated && user?.role === "patient"){
+    return <Navigate to="/patient/dashboard" replace />;
+}
+
+    if(isAuthenticated && user?.role === "doctor"){
+        return <Navigate to="/doctor/dashboard" replace />;
+    }
+
+    if(isAuthenticated && user?.role === "admin"){
+        return <Navigate to="/admin/dashboard" replace />;
+    }
+
+    return <Home />;
+}
 
     if(checkingAuth){
       return <div className="text-center p-10">Checking session...</div>
@@ -69,7 +92,7 @@ function App(){
 
             <Route element={<PublicLayout/>}>
 
-            <Route path="/" element={<Home/>}/>
+            <Route path="/" element={<HomeRoute/>}/>
 
             <Route path="/login" element={<Login/>}/>
 
